@@ -10,24 +10,43 @@
 
 #include "zf_common_headfile.h"
 
-#define BIN_THRSEH  229  //二维化阈值
-#define ROI_ROW_START 25  //计算起始行
-#define ROI_ROW_END (MT9V03X_H-3)//结束行
-#define LINE_W_MIN    4    //白段的最小宽度
-#define LINE_W_MAX    110  //白段的最大宽度
-#define LINE_DELTA    30   //行与行之间白点最大间隔
-#define CROSS_ROW_CNT  3   //连续超过3行就为十字
+#define BIN_THRSEH  229
+#define ROW_START 25
+#define ROW_END (MT9V03X_H-3)
+#define CIRCLE_ROW_START  40
+
+#define TURN        20   // 相邻行差超它判拐点
+#define SPLIT       60   //r>60  近  >60远
+#define WIDTH_FAR        70   //远处赛道宽
+#define WIDTH_NEAR       160   //近处赛道宽
 
 
-extern uint8  bin_image[MT9V03X_H][MT9V03X_W];  // 二值图 255=白线 0=黑底
-extern int16  line_left[MT9V03X_H];             // 每行左基点列号
-extern int16  line_right[MT9V03X_H];            // 每行右基点列号
-extern int16  line_mid[MT9V03X_H];             // 每行中点列号
-extern int16  weighted_center;                  // 加权综合中点列号
-extern int16  image_error;                     // 偏差 = 中点 - 画面中心
-extern uint8  line_valid;                       // 1=本帧有效 0=丢线
+typedef struct {
+    int16 r;
+    int16 c;
+} Point;         //点
+typedef enum {BEFOR_RUN,RUN,INTO_CIRCLE,IN_CIRCLE ,OUT_CIRCLE} car_state;
+
+extern uint8  bin_image[MT9V03X_H][MT9V03X_W];
+extern int16  line_left[MT9V03X_H];
+extern int16  line_right[MT9V03X_H];
+extern int16  line_mid[MT9V03X_H];
+extern int16  line_width[MT9V03X_H];    //赛道宽
+
+
+extern int16  r_center;                  // 加权综合中点列号
+extern int16  image_error;
+extern uint8  line_valid;                       // 1=有效 0=无效
 extern uint8 er;
-extern uint8 element_state;   //0为正常  1为十字  2为圆环
+extern uint8  c_state;
+
+extern uint8 f;
+extern uint8 n;
+
+extern Point r_B;   // 近处右下拐点B
+extern Point r_D;   // 远处右上拐点 D
+extern Point l_A;   // 远左上拐点 A
+
 
 void image_init(void);
 void image_process(void);
