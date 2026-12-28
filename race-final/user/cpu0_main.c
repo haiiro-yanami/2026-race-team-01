@@ -7,8 +7,8 @@
 
 #pragma section all "cpu0_dsram"
 
-#define SERVO_KP        -2.2f   // 舵机比例：每 1 像素误差 -> 舵机 duty 变化量
-#define SERVO_DEAD      2       // 误差死区（像素），|error| < 2 时舵机回中
+#define SERVO_KP        2.2f
+volatile uint32 tick_ms = 0;
 
 int core0_main(void)
 {
@@ -40,33 +40,34 @@ int core0_main(void)
     // 主循环：一帧图像 -> 图像处理 -> 打舵机
     while (TRUE)
     {
+
+
         if (mt9v03x_finish_flag)
         {
             int16 err;
             int16 servo_duty;
 
-            mt9v03x_finish_flag = 0;    // 清标志
+            mt9v03x_finish_flag = 0;
+
             image_process();            // 图像处理
 
             // 舵机
             err = image_error;
-            if (err > -SERVO_DEAD && err < SERVO_DEAD)
-            {
-                err = 0;                // 小误差不动
-            }
-            servo_duty = (int16)SERVO_PWMMID + (int16)(SERVO_KP * err);
-            if (servo_duty < (int16)SERVO_PWMMIN) servo_duty = (int16)SERVO_PWMMIN;   // 限幅
-            if (servo_duty > (int16)SERVO_PWMMAX) servo_duty = (int16)SERVO_PWMMAX;
-            servo_ctrl((uint16)servo_duty);
+
+          servo_duty = (int16)SERVO_PWMMID - (int16)(SERVO_KP * err);
+         servo_ctrl((uint16)servo_duty);
         }
-    }
+
+
+
+}
 }
 
 IFX_INTERRUPT(cc60_pit_ch0_isr, 0, CCU6_0_CH0_ISR_PRIORITY)
 {
     interrupt_global_enable(0);
     pit_clear_flag(CCU60_CH0);
-
+    tick_ms+=10;
     motor_run(&M1, &M2);
 }
 

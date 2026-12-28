@@ -119,10 +119,9 @@ void binarize (void) //二值化
 void width_road (void)
 {
     uint16 r;
-    float k = (f - n) / (ROW_END - ROW_START);
     for (r = ROW_START; r <= ROW_END; r++)
     {
-        line_width[r] = f + (int16) ((r - ROW_START) * k);
+        line_width[r] = f + (int16) ((r - ROW_START) * (n-f) / (ROW_END - ROW_START));
     }
 
 }
@@ -415,12 +414,14 @@ void right_circle_fsm (void)
     static uint16 into_cnt = 0;
     static uint16 out_cnt = 0;
     static uint8 see_D = 0;
+    static uint8 circle_done = 0;
     switch (circlea_state)
     {
         case RUN :
             c_state = 0;
             weighted_mid();
-            cnt_left = 0;
+            if(circle_done == 0 && tick_ms >= CIRCEL_LOCK)   //一次圆环   CIRCEL_LOCK后才能进
+            {cnt_left = 0;
             for (r = ROW_START; r <= 50; r++)
             {
                 if (line_left[r] != -1 && line_left[r] <= 3)
@@ -456,6 +457,7 @@ void right_circle_fsm (void)
                 if (see_D == 1)
                     see_D = 2;
 
+            }
             }
             break;
         case INTO_CIRCLE :
@@ -555,6 +557,7 @@ void right_circle_fsm (void)
                         circlea_state = RUN;
                         out_cnt = 0;
                         see_D = 0;
+                        circle_done = 1;
                     }
                 }
                 else

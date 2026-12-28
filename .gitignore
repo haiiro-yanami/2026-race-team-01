@@ -1,0 +1,19 @@
+# ADS / TASKING 编译与调试产物（本地生成，不入库）
+Debug/
+Release/
+*.o
+*.src
+*.d
+*.map
+*.elf
+*.hex
+*.mdf
+*.opt
+.mk
+subdir.mk
+sources.mk
+makefile
+
+# ADS 本地 winIDEA 工作区与调试配置缓存
+.ads/
+.launch_archive/

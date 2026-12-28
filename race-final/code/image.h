@@ -20,6 +20,7 @@
 #define WIDTH_FAR        70   //远处赛道宽
 #define WIDTH_NEAR       160   //近处赛道宽
 
+#define CIRCEL_LOCK 9000  //多少毫秒后进圆环
 
 typedef struct {
     int16 r;
@@ -47,7 +48,7 @@ extern Point r_B;   // 近处右下拐点B
 extern Point r_D;   // 远处右上拐点 D
 extern Point l_A;   // 远左上拐点 A
 
-
+extern volatile uint32 tick_ms ;
 void image_init(void);
 void image_process(void);
 
